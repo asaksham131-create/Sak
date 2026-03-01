@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="game-canvas" width="400" height="600"></canvas>
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #f0f0f0;
+}
+
+#game-canvas {
+    border: 1px solid #000;
+}
+// Get the canvas element
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+
+// Set the canvas dimensions
+canvas.width = 400;
+canvas.height = 600;
+
+// Define the car's properties
+const car = {
+    x: 200,
+    y: 500,
+    width: 50,
+    height: 50,
+    speed: 0,
+    acceleration: 0.5,
+    braking: 0.5,
+    steering: 0.5
+};
+
+// Define the obstacles' properties
+const obstacles = [];
+for (let i = 0; i < 10; i++) {
+    obstacles.push({
+        x: Math.random() * 400,
+        y: Math.random() * 600,
+        width: 50,
+        height: 50
+    });
+}
+
+// Game loop
+function update() {
+    // Clear the canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw the road
+    ctx.fillStyle = '#333';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw the car
+    ctx.fillStyle = '#f00';
+    ctx.fillRect(car.x, car.y, car.width, car.height);
+
+    // Draw the obstacles
+    for (let i = 0; i < obstacles.length; i++) {
+        ctx.fillStyle = '#0f0';
+        ctx.fillRect(obstacles[i].x, obstacles[i].y, obstacles[i].width, obstacles[i].height);
+
+        // Check for collision with the car
+        if (car.x + car.width > obstacles[i].x && car.x < obstacles[i].x + obstacles[i].width && car.y + car.height > obstacles[i].y) {
+            alert('Game Over!');
+            return;
+        }
+
+        // Move the obstacle
+        obstacles[i].y -= 5;
+        if (obstacles[i].y < 0) {
+            obstacles[i].y = canvas.height;
+            obstacles[i].x = Math.random() * (canvas.width - obstacles[i].width);
+        }
+    }
+
+    // Update the car's position
+    car.x += car.speed;
+    car.y -= car.steering;
+
+    // Request the next frame
+    requestAnimationFrame(update);
+}
+
+// Handle touch events
+canvas.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    if (touch.clientX < canvas.width / 2) {
+        car.speed -= car.acceleration;
+    } else {
+        car.speed += car.acceleration;
+    }
+});
+
+canvas.addEventListener('touchmove', (e) => {
+    const touch = e.touches[0];
+    car.steering = (touch.clientX - canvas.width / 2) / 10;
+});
+
+// Start the game loop
+update();
